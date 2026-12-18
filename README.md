@@ -31,6 +31,20 @@ By default, data will be returned from the Coda API using the following paramete
 
 This is generally the best for simple data (text, images, numbers, lists of these things). If you would like to retain rich object information or rich text information (formatting for example), then you can override any of these parameters by appending them to the URL as query parameters.
 
+### Images
+
+Coda no longer serves uploaded images from public `codahosted.io` links (or through `codaio.imgix.net`). Images now load from `coda.io/blobs/...` with a token that expires after about 15 minutes, so a link saved anywhere stops working soon after.
+
+opencoda gives each image a stable link instead. Swap the host of an old link and keep the rest of the path:
+
+```
+https://codahosted.io/docs/<DOC_ID>/blobs/<BLOB_ID>/<HASH>
+https://codaio.imgix.net/docs/<DOC_ID>/blobs/<BLOB_ID>/<HASH>?w=450
+→ https://opencoda.spencerc99.workers.dev/blobs/docs/<DOC_ID>/blobs/<BLOB_ID>/<HASH>
+```
+
+Table responses already rewrite image links this way. The worker looks up a fresh token for the doc when it needs one and streams the image, and Cloudflare caches the result, so nothing is copied out of Coda. imgix-style `w`, `h`, `fit` and `q` options resize the image only when the worker runs on a custom domain with Cloudflare Image Transformations turned on.
+
 ## Self-hosting
 
 You are welcome to fork this and self-host on Cloudflare Workers, which will also allow you to use your own Coda API token in order to access private docs and remove the need to make any table public.
