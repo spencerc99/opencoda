@@ -130,6 +130,15 @@ async function serveBlob(
       );
     }
   }
+  if (!upstream.ok && resize) {
+    // Resizing can fail (for example past the monthly free transformations),
+    // so fall back to the original image rather than a broken one.
+    upstream = await fetch(
+      `${blobOrigin}/docs/${docId}/blobs/${blobId}/${hash}?t=${
+        (await findDocBlobToken(docId, env)) ?? token
+      }`
+    );
+  }
   if (!upstream.ok) {
     return error("Image not found.", upstream.status === 403 ? 404 : upstream.status);
   }
